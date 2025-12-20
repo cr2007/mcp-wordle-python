@@ -10,6 +10,7 @@ on:
       - 'src/**'
       - 'Dockerfile'
       - '.dockerignore'
+      - '.github/workflows/publish-image.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
