@@ -4,11 +4,12 @@ Created on 2025-06-27 23:15:13 Thursday
 @author: Chandrashekhar R
 """
 
-from datetime import date
+from datetime import date, timedelta
 from typing import TypedDict, Union
 
-import requests
+import httpx
 from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
 
 mcp = FastMCP("WordleMCP")
 
@@ -60,11 +61,17 @@ async def get_wordle_data(
         - Available date range: 2021-05-19 (Wordle launch) to 23 days future
         - Returns error for dates outside supported range
     """
+    requested_date = date.fromisoformat(target_date)
+    isValid = date(2021, 5, 19) <= requested_date <= date.today() + timedelta(days=23)
 
+    if not isValid:
+        raise ToolError("Wordle solution not available for the provided date.")
+    
     url: str = f"https://www.nytimes.com/svc/wordle/v2/{target_date}.json"
 
-    # Make the GET request to the Wordle API
-    return requests.get(url, timeout=300).json()
+    async with httpx.AsyncClient() as client:
+        response = await client.get(url, timeout=300)
+        return response.json()
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@
 images/
 src/mcp_wordle/__pycache__
 .ruff_cache/
+dist/
 
 # Ignore Docker-related files
 Dockerfile*
