@@ -2,22 +2,46 @@ name: Publish to Github Container Registry
 
 on:
   push:
-    paths:
-      - 'uv.lock'
-      - 'pyproject.toml'
-      - '.python-version'
-      - 'README.md'
-      - 'src/**'
-      - 'Dockerfile'
-      - '.dockerignore'
-      - '.github/workflows/publish-image.yml'
+    tags:
+      - 'v*.*.*'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  validate:
+    name: Validate
+    uses: ./.github/workflows/validate.yml
+
+  check-version:
+    name: Check version matches pyproject.toml
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate tag is semantic version matching pyproject.toml
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' is not a valid semantic version (expected vMAJOR.MINOR.PATCH)"
+            exit 1
+          fi
+
+          VERSION="${TAG#v}"
+          PROJECT_VERSION=$(grep -m1 -oP '(?<=^version = ")[^"]+' pyproject.toml)
+
+          if [ "$VERSION" != "$PROJECT_VERSION" ]; then
+            echo "::error::Tag version ($VERSION) does not match pyproject.toml version ($PROJECT_VERSION). Bump pyproject.toml before tagging a release."
+            exit 1
+          fi
+
   publish-docker-image:
+    name: Build and push image
+    needs: check-version
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -29,8 +53,11 @@ jobs:
       IMAGE: ghcr.io/${{ github.repository }}
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
       - name: Normalize image name
-        run: echo "IMAGE=${IMAGE,,}" >> $GITHUB_ENV
+        run: echo "IMAGE=${IMAGE,,}" >> "$GITHUB_ENV"
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v4
@@ -42,12 +69,24 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            type=raw,value=latest
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
         with:
+          context: .
           push: true
           platforms: linux/amd64,linux/arm64
-          tags: |
-            ${{ env.IMAGE }}:latest
-          cache-from: type=ghs
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
           cache-to: type=gha,mode=max
