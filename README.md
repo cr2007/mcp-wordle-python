@@ -1,6 +1,7 @@
 <!-- omit from toc -->
 # Wordle MCP (Python)
 
+[![CI](https://github.com/cr2007/mcp-wordle-python/actions/workflows/ci.yml/badge.svg)](https://github.com/cr2007/mcp-wordle-python/actions/workflows/ci.yml)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/cr2007/mcp-wordle-python)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/cr2007/mcp-wordle-python)
 
@@ -20,6 +21,9 @@ A MCP Server for fetching the Wordle solutions via the Wordle API.
   - [Using Docker (recommended)](#using-docker-recommended)
   - [Installing via `uvx`](#installing-via-uvx)
 - [Examples on Claude Desktop](#examples-on-claude-desktop)
+- [Development](#development)
+  - [Running Tests](#running-tests)
+  - [Releasing](#releasing)
 - [Contributing](#contributing)
 
 ---
@@ -79,6 +83,32 @@ Add this to your MCP server configuration:
 <div align="center">
     <img width=75%, src="./images/Claude_Chat-Example.png">
 </div>
+
+# Development
+
+Clone the repo and install dependencies (including dev dependencies) with [`uv`](https://docs.astral.sh/uv):
+
+```bash
+uv sync
+```
+
+## Running Tests
+
+```bash
+uv run pytest
+```
+
+Every push and pull request is validated by the [CI workflow](./.github/workflows/ci.yml), which runs the test suite, verifies the package installs and starts via `uvx`, and confirms the Docker image still builds.
+
+## Releasing
+
+Releases are cut by pushing a `vMAJOR.MINOR.PATCH` tag:
+
+1. Bump `version` in `pyproject.toml` to match the new release.
+2. Commit that change.
+3. Tag the commit, e.g. `git tag v1.2.3` and `git push origin v1.2.3`.
+
+The [publish workflow](./.github/workflows/publish-image.yml) rejects the release if the tag doesn't match `pyproject.toml`'s version, or if the test/`uvx`/Docker checks fail. On success, it pushes `ghcr.io/cr2007/mcp-wordle-python` tagged with the full version, `major.minor`, `major`, and `latest`.
 
 # Contributing
 
