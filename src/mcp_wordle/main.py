@@ -13,6 +13,10 @@ from fastmcp.exceptions import ToolError
 
 mcp = FastMCP("WordleMCP")
 
+WORDLE_LAUNCH_DATE = date(2021, 5, 19)
+MAX_DAYS_IN_FUTURE = 23
+WORDLE_API_URL = "https://www.nytimes.com/svc/wordle/v2/{date}.json"
+
 
 class WordleAPIData(TypedDict):
     id:                int
@@ -28,6 +32,19 @@ class WordleError(TypedDict):
     results: list
 
 
+def _is_date_in_range(target_date: date) -> bool:
+    latest_available = date.today() + timedelta(days=MAX_DAYS_IN_FUTURE)
+    return WORDLE_LAUNCH_DATE <= target_date <= latest_available
+
+
+async def _fetch_wordle_data(target_date: str) -> Union[WordleAPIData, WordleError]:
+    url = WORDLE_API_URL.format(date=target_date)
+
+    async with httpx.AsyncClient() as client:
+        response = await client.get(url, timeout=300)
+        return response.json()
+
+
 @mcp.tool(
     name="get_wordle_solution",
     description=(
@@ -37,41 +54,25 @@ class WordleError(TypedDict):
     annotations={"readOnlyHint": True},
 )
 async def get_wordle_data(
-    target_date: str = date.today().isoformat(),
+    target_date: str | None = None,
 ) -> Union[WordleAPIData, WordleError]:
     """
-    Retrieves Wordle puzzle data for a specified date.
-
-    This function fetches the complete Wordle solution and associated metadata
-    for any given date within the supported range. You may provide the word, as well as
-    the definition too, if needed.
-
     Args:
-        date (str, optional): Target date in YYYY-MM-DD format. If not provided,
-            defaults to the current date.
+        target_date: Target date in YYYY-MM-DD format. Defaults to today.
 
-    Returns:
-        dict: JSON response containing:
-            - solution: The 5-letter Wordle answer
-            - puzzle_id: Sequential puzzle number
-            - metadata: Additional puzzle information (editor, days since launch, etc.)
-
-    Note:
-        - Date format must be YYYY-MM-DD (ISO 8601)
-        - Available date range: 2021-05-19 (Wordle launch) to 23 days future
-        - Returns error for dates outside supported range
+    Returns solution, puzzle id, and metadata (editor, days since launch, etc.)
+    for the requested date. Raises ToolError if the date falls outside
+    2021-05-19 through 23 days from today.
     """
+    if target_date is None:
+        target_date = date.today().isoformat()
+
     requested_date = date.fromisoformat(target_date)
-    isValid = date(2021, 5, 19) <= requested_date <= date.today() + timedelta(days=23)
 
-    if not isValid:
+    if not _is_date_in_range(requested_date):
         raise ToolError("Wordle solution not available for the provided date.")
-    
-    url: str = f"https://www.nytimes.com/svc/wordle/v2/{target_date}.json"
 
-    async with httpx.AsyncClient() as client:
-        response = await client.get(url, timeout=300)
-        return response.json()
+    return await _fetch_wordle_data(target_date)
 
 
 if __name__ == "__main__":
