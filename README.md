@@ -22,7 +22,6 @@ A MCP Server for fetching the Wordle solutions via the Wordle API.
   - [Installing via `uvx`](#installing-via-uvx)
 - [Examples on Claude Desktop](#examples-on-claude-desktop)
 - [Development](#development)
-  - [Running Tests](#running-tests)
   - [Releasing](#releasing)
 - [Contributing](#contributing)
 
@@ -86,19 +85,7 @@ Add this to your MCP server configuration:
 
 # Development
 
-Clone the repo and install dependencies (including dev dependencies) with [`uv`](https://docs.astral.sh/uv):
-
-```bash
-uv sync
-```
-
-## Running Tests
-
-```bash
-uv run pytest
-```
-
-Every push and pull request is validated by the [CI workflow](./.github/workflows/ci.yml), which runs the test suite, verifies the package installs and starts via `uvx`, and confirms the Docker image still builds.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for setting up a dev environment and running the test suite. Every push and pull request is validated by the [CI workflow](./.github/workflows/ci.yml).
 
 ## Releasing
 
@@ -113,3 +100,5 @@ The [publish workflow](./.github/workflows/publish-image.yml) rejects the releas
 # Contributing
 
 Contributions are welcome! You may [fork](https://github.com/cr2007/mcp-wordle-python/fork) the repo, create your changes in a branch, and then create a [Pull Request](https://github.com/cr2007/mcp-wordle-python/compare)
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for a full guide on setting up a dev environment, running tests, and commit/PR conventions.
