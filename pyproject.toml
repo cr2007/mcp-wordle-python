@@ -5,7 +5,7 @@ description = "MCP Server that returns Wordle solutions for a particular date"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "fastmcp>=3.0.0,<4",
+    "fastmcp>=3.4.7,<4",
     "httpx>=0.28",
 ]
 
