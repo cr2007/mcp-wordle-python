@@ -3,10 +3,10 @@ name = "mcp-wordle"
 version = "0.1.0"
 description = "MCP Server that returns Wordle solutions for a particular date"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
-    "fastmcp>=3.4.7,<4",
-    "httpx>=0.28",
+    "fastmcp>=4.2.7,<5.0.0",
+    "httpx>=0.29.0",
 ]
 
 [[project.authors]]
@@ -22,8 +22,8 @@ packages = ["src/mcp_wordle"]
 
 [dependency-groups]
 dev = [
-    "pytest>=9.1.1",
-    "pytest-asyncio>=1.4.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
     "respx>=0.23.1",
 ]
 
@@ -32,4 +32,5 @@ mcp-wordle = "mcp_wordle.main:mcp.run"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
