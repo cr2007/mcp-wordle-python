@@ -58,12 +58,12 @@ The fastest way to start: click the "Open in GitHub Codespaces" badge in the [RE
 ```
 .
 ├── src/mcp_wordle/main.py   # The MCP server: tool definitions and Wordle API logic
-├── tests/                   # pytest regression tests
-├── Dockerfile                # Multi-stage build used by the published image
-└── .github/workflows/        # CI (tests/uvx/Docker validation) and release automation
+├── tests/                   # pytest regression and MCP client tests
+├── Dockerfile               # Multi-stage build used by the published image
+└── .github/workflows/       # CI (lint, tests, uvx check) and the tag-based release
 ```
 
-The server itself is intentionally small: one FastMCP tool (`get_wordle_solution`) that validates a requested date and fetches the corresponding solution from the NYT Wordle API. Keep additions consistent with that — this project favors small, direct functions over added abstraction.
+The server itself is intentionally small: one FastMCP tool (`get_wordle_solution`) that validates a requested date and fetches the corresponding solution from the NYT Wordle API. Keep additions consistent with that. This project favors small, direct functions over added abstraction.
 
 # Running the Server Locally
 
@@ -90,16 +90,21 @@ It communicates over stdio, so it won't print much beyond a startup banner until
 
 ```bash
 uv run pytest
+uv run ruff check .
+uv run ruff format --check .
 ```
 
-Tests use `pytest` with `respx` to mock the Wordle API's HTTP responses, so they run offline and don't hit the real API. If you add or change behavior in `src/mcp_wordle/main.py`, add or update a corresponding test in `tests/test_main.py`.
+Tests use `pytest` with `respx` to mock the Wordle API's HTTP responses, so they run offline and don't hit the real API. Some tests call the server through an in-memory MCP client, so they also catch protocol-level breaks after a FastMCP upgrade. If you add or change behavior in `src/mcp_wordle/main.py`, add or update a corresponding test in `tests/test_main.py`.
 
-Every push to `master` and every pull request runs the [CI workflow](./.github/workflows/ci.yml). It runs the test suite and checks that the package installs and starts via `uvx`. A pull request needs this to pass before it can be merged. CI does not build the Docker image: only a release tag does (see [Releasing](./README.md#releasing)).
+Every push to `master` and every pull request runs the [CI workflow](./.github/workflows/ci.yml). It runs ruff, runs the test suite on the lowest supported Python and the pinned one, and checks that the package installs and starts via `uvx`. A pull request needs this to pass before it can be merged. CI does not build the Docker image: only a release tag does (see [Releasing](./README.md#releasing)).
 
 # Making Changes
 
-- Keep changes focused — unrelated cleanup or refactoring should be a separate PR.
-- Match the existing style: plain functions over unnecessary classes, no comments explaining *what* code does (only *why*, when it's non-obvious).
+- Keep changes focused. Unrelated cleanup or refactoring should be a separate PR.
+- Match the existing style: plain functions over unnecessary classes.
+- Give every function a short reST docstring (`:param:`, `:returns:`, `:raises:`). FastMCP sends the tool's docstring to the client as the tool description, so keep it short and accurate.
+- Label the flow inside a function with one-line `# Step N:` comments (`# Step N.M:` for sub-steps). Other comments only explain a *why* that the code cannot show.
+- Add or change dependencies with `uv add` / `uv remove`, never by editing `pyproject.toml` by hand.
 - If you're changing the Dockerfile, validate it builds locally before pushing:
 
   ```bash
@@ -126,4 +131,4 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 
 # Releasing
 
-Releases are maintainer-triggered via git tags, not part of a typical contribution — see the [README's Releasing section](./README.md#releasing) if you need the details.
+Releases are maintainer-triggered via git tags, not part of a typical contribution. See the [README's Releasing section](./README.md#releasing) if you need the details.
