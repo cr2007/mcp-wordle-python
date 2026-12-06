@@ -5,7 +5,7 @@ Created on 2025-06-27 23:15:13 Thursday
 """
 
 from datetime import date, timedelta
-from typing import TypedDict, Union
+from typing import TypedDict
 
 import httpx
 from fastmcp import FastMCP
@@ -26,43 +26,42 @@ class WordleAPIData(TypedDict):
     editor:            str
 
 
-class WordleError(TypedDict):
-    status: str
-    errors: list[str]
-    results: list
-
-
 def _is_date_in_range(target_date: date) -> bool:
     latest_available = date.today() + timedelta(days=MAX_DAYS_IN_FUTURE)
     return WORDLE_LAUNCH_DATE <= target_date <= latest_available
 
 
-async def _fetch_wordle_data(target_date: str) -> Union[WordleAPIData, WordleError]:
+async def _fetch_wordle_data(target_date: str) -> WordleAPIData:
     url = WORDLE_API_URL.format(date=target_date)
 
     async with httpx.AsyncClient() as client:
-        response = await client.get(url, timeout=300)
-        return response.json()
+        response = await client.get(url, timeout=10)
+
+    if response.status_code != 200:
+        raise ToolError(
+            f"NYT Wordle API returned HTTP {response.status_code} for {target_date}."
+        )
+    return response.json()
 
 
 @mcp.tool(
     name="get_wordle_solution",
     description=(
-        "Fetches the Wordle of a particular date provided "
-        "between 2021-05-19 to 23 days future"
+        "Fetches the Wordle solution for a date from 2021-05-19 up to "
+        "23 days ahead. Pass the user's local date as YYYY-MM-DD: the "
+        "default is the server's date, which is UTC in Docker."
     ),
     annotations={"readOnlyHint": True},
 )
-async def get_wordle_data(
-    target_date: str | None = None,
-) -> Union[WordleAPIData, WordleError]:
+async def get_wordle_data(target_date: str | None = None) -> WordleAPIData:
     """
     Args:
-        target_date: Target date in YYYY-MM-DD format. Defaults to today.
+        target_date: Target date in YYYY-MM-DD format. Defaults to the
+            server's date.
 
     Returns solution, puzzle id, and metadata (editor, days since launch, etc.)
     for the requested date. Raises ToolError if the date falls outside
-    2021-05-19 through 23 days from today.
+    2021-05-19 through 23 days from today, or if the NYT API has no puzzle.
     """
     if target_date is None:
         target_date = date.today().isoformat()
@@ -72,7 +71,7 @@ async def get_wordle_data(
     if not _is_date_in_range(requested_date):
         raise ToolError("Wordle solution not available for the provided date.")
 
-    return await _fetch_wordle_data(target_date)
+    return await _fetch_wordle_data(requested_date.isoformat())
 
 
 if __name__ == "__main__":

@@ -64,6 +64,30 @@ async def test_get_wordle_data_defaults_to_today():
     assert result == SAMPLE_RESPONSE
 
 
+@respx.mock
+async def test_get_wordle_data_raises_when_api_has_no_puzzle():
+    target_date = "2025-01-01"
+    respx.get(WORDLE_API_URL.format(date=target_date)).mock(
+        return_value=Response(
+            404, json={"status": "ERROR", "errors": ["Not Found"], "results": []}
+        )
+    )
+
+    with pytest.raises(ToolError):
+        await get_wordle_data(target_date)
+
+
+@respx.mock
+async def test_get_wordle_data_uses_iso_date_in_url():
+    route = respx.get(WORDLE_API_URL.format(date="2025-01-01")).mock(
+        return_value=Response(200, json=SAMPLE_RESPONSE)
+    )
+
+    await get_wordle_data("20250101")
+
+    assert route.called
+
+
 async def test_get_wordle_data_rejects_date_before_launch():
     too_early = (WORDLE_LAUNCH_DATE - timedelta(days=1)).isoformat()
 
