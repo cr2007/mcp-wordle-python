@@ -34,8 +34,13 @@ FROM python:3.14-slim-trixie
 
 WORKDIR /app
 
-# Copy the application from the builder
-COPY --from=builder --chown=app:app /app /app
+RUN useradd --system --no-create-home app
+
+# Copy the application from the builder. Root owns it, so the app user
+# cannot change its own code.
+COPY --from=builder /app /app
+
+USER app
 
 # Place executables in the environment at the front of the path
 ENV PATH="/app/.venv/bin:$PATH"
