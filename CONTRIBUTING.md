@@ -60,7 +60,6 @@ The fastest way to start: click the "Open in GitHub Codespaces" badge in the [RE
 ├── src/mcp_wordle/main.py   # The MCP server: tool definitions and Wordle API logic
 ├── tests/                   # pytest regression tests
 ├── Dockerfile                # Multi-stage build used by the published image
-├── fastmcp.json              # FastMCP CLI entrypoint config
 └── .github/workflows/        # CI (tests/uvx/Docker validation) and release automation
 ```
 
