@@ -44,8 +44,6 @@ Add this to your MCP Server configuration:
         "--rm",
         "-i",
         "--init",
-        "-e",
-        "DOCKER_CONTAINER=true",
         "ghcr.io/cr2007/mcp-wordle-python:latest"
       ]
     }
