@@ -95,7 +95,7 @@ uv run pytest
 
 Tests use `pytest` with `respx` to mock the Wordle API's HTTP responses, so they run offline and don't hit the real API. If you add or change behavior in `src/mcp_wordle/main.py`, add or update a corresponding test in `tests/test_main.py`.
 
-Every push and pull request also runs through the [CI workflow](./.github/workflows/ci.yml), which runs the test suite, verifies the package installs and starts via `uvx`, and confirms the Docker image still builds. A pull request needs this to pass before it can be merged.
+Every push to `master` and every pull request runs the [CI workflow](./.github/workflows/ci.yml). It runs the test suite and checks that the package installs and starts via `uvx`. A pull request needs this to pass before it can be merged. CI does not build the Docker image: only a release tag does (see [Releasing](./README.md#releasing)).
 
 # Making Changes
 

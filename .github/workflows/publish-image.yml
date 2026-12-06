@@ -39,9 +39,47 @@ jobs:
             exit 1
           fi
 
+  docker-build-test:
+    name: Validate Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build image (not pushed)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: mcp-wordle:ci-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run container and confirm it starts cleanly
+        shell: bash
+        run: |
+          set +e
+          output=$(timeout 30 docker run --rm -i mcp-wordle:ci-test < /dev/null 2>&1)
+          status=$?
+          echo "$output"
+
+          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
+            echo "::error::container exited with unexpected status $status"
+            exit 1
+          fi
+
+          if ! echo "$output" | grep -q "Starting MCP server"; then
+            echo "::error::server did not reach a running state"
+            exit 1
+          fi
+
   publish-docker-image:
     name: Build and push image
-    needs: check-version
+    needs: [check-version, docker-build-test]
     runs-on: ubuntu-latest
     permissions:
       contents: read

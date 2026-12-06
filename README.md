@@ -91,11 +91,11 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for setting up a dev environment and ru
 
 Releases are cut by pushing a `vMAJOR.MINOR.PATCH` tag:
 
-1. Bump `version` in `pyproject.toml` to match the new release.
+1. Bump the version with uv, e.g. `uv version --bump minor`. This updates `pyproject.toml` and `uv.lock`.
 2. Commit that change.
 3. Tag the commit, e.g. `git tag v1.2.3` and `git push origin v1.2.3`.
 
-The [publish workflow](./.github/workflows/publish-image.yml) rejects the release if the tag doesn't match `pyproject.toml`'s version, or if the test/`uvx`/Docker checks fail. On success, it pushes `ghcr.io/cr2007/mcp-wordle-python` tagged with the full version, `major.minor`, `major`, and `latest`.
+The [publish workflow](./.github/workflows/publish-image.yml) rejects the release if the tag doesn't match `pyproject.toml`'s version, or if the test, `uvx` or Docker checks fail. The Docker image is built only here, never on a plain push. On success, it pushes `ghcr.io/cr2007/mcp-wordle-python` tagged with the full version, `major.minor`, `major`, and `latest`.
 
 # Contributing
 
