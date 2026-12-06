@@ -5,8 +5,12 @@ on:
 
 jobs:
   test:
-    name: Run test suite
+    name: Run test suite (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The requires-python floor and the .python-version pin.
+        python: ["3.12", "3.14"]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -15,6 +19,7 @@ jobs:
         uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990
         with:
           enable-cache: true
+          python-version: ${{ matrix.python }}
 
       - name: Run pytest
         run: uv run pytest

@@ -1,6 +1,6 @@
 {
     "name": "Wordle MCP Dev Container",
-    "image": "mcr.microsoft.com/devcontainers/python:3.10",
+    "image": "mcr.microsoft.com/devcontainers/python:3.14",
     "features": {
         "ghcr.io/va-h/devcontainers-features/uv:1": {}
     },
