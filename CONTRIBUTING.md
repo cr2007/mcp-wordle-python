@@ -21,8 +21,7 @@ Thanks for taking the time to contribute! This guide covers everything you need 
 
 # Prerequisites
 
-- [Python 3.14](https://www.python.org/downloads/) (see [`.python-version`](./.python-version))
-- [`uv`](https://docs.astral.sh/uv/getting-started/installation/) for dependency management and running scripts
+- [`uv`](https://docs.astral.sh/uv/getting-started/installation/) for dependency management and running scripts. It installs the pinned Python by itself.
 - [Docker](https://www.docker.com) (optional, only needed if you're changing the `Dockerfile` or testing the container image)
 - [Git](https://git-scm.com)
 
